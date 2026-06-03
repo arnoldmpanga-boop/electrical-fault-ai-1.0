@@ -1,0 +1,1650 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Diagnose — ElectroFault AI</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0a0a0f;
+  --bg2: #111118;
+  --bg3: #1a1a24;
+  --border: rgba(255,255,255,0.08);
+  --border2: rgba(255,255,255,0.14);
+  --text: #f0f0f5;
+  --text2: #9090a8;
+  --text3: #6060788;
+  --accent: #00e5a0;
+  --accent2: #00b87a;
+  --danger: #ff4d4d;
+  --warn: #ffb347;
+  --info: #4da6ff;
+  --radius: 12px;
+  --radius-lg: 20px;
+  --font-mono: 'Space Mono', monospace;
+  --font-body: 'DM Sans', sans-serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.6;
+  min-height: 100vh;
+}
+
+a { text-decoration: none; color: inherit; }
+
+.container { max-width: 1100px; margin: 0 auto; padding: 0 1.5rem; }
+
+/* NAV */
+.navbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1rem 2rem;
+  background: rgba(10,10,15,0.95);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.nav-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: var(--font-mono);
+  font-size: 1.1rem;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+}
+
+.nav-icon { font-size: 1.3rem; }
+
+.nav-links {
+  display: flex;
+  list-style: none;
+  gap: 2rem;
+}
+
+.nav-links a {
+  color: var(--text2);
+  font-size: 0.9rem;
+  font-weight: 500;
+  transition: color 0.2s;
+  position: relative;
+}
+
+.nav-links a::after {
+  content: '';
+  position: absolute;
+  bottom: -4px;
+  left: 0;
+  width: 0;
+  height: 2px;
+  background: var(--accent);
+  transition: width 0.2s;
+}
+
+.nav-links a:hover, .nav-links a.active { color: var(--accent); }
+.nav-links a.active::after, .nav-links a:hover::after { width: 100%; }
+
+.hamburger {
+  display: none;
+  flex-direction: column;
+  gap: 5px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 4px;
+}
+.hamburger span { display: block; width: 24px; height: 2px; background: var(--text); border-radius: 2px; transition: 0.3s; }
+
+/* ACCENT */
+.accent { color: var(--accent); }
+
+/* BTN */
+.btn {
+  display: inline-block;
+  padding: 0.7rem 1.6rem;
+  border-radius: 8px;
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s;
+  border: none;
+}
+
+.btn-primary {
+  background: var(--accent);
+  color: #0a0a0f;
+}
+.btn-primary:hover { background: var(--accent2); transform: translateY(-1px); }
+
+.btn-outline {
+  background: transparent;
+  color: var(--text);
+  border: 1px solid var(--border2);
+}
+.btn-outline:hover { border-color: var(--accent); color: var(--accent); }
+
+.btn-danger {
+  background: var(--danger);
+  color: #fff;
+}
+
+/* HERO */
+.hero {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6rem 2rem 5rem;
+  max-width: 1100px;
+  margin: 0 auto;
+  gap: 3rem;
+}
+
+.hero-bg-grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(0,229,160,0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,229,160,0.04) 1px, transparent 1px);
+  background-size: 40px 40px;
+  pointer-events: none;
+}
+
+.hero-content { flex: 1; max-width: 600px; }
+
+.hero-badge {
+  display: inline-block;
+  background: rgba(0,229,160,0.1);
+  color: var(--accent);
+  border: 1px solid rgba(0,229,160,0.25);
+  padding: 0.35rem 1rem;
+  border-radius: 100px;
+  font-size: 0.8rem;
+  font-family: var(--font-mono);
+  margin-bottom: 1.5rem;
+  letter-spacing: 0.5px;
+}
+
+.hero h1 {
+  font-family: var(--font-mono);
+  font-size: clamp(2.2rem, 5vw, 3.8rem);
+  line-height: 1.1;
+  font-weight: 700;
+  margin-bottom: 1.2rem;
+  letter-spacing: -1px;
+}
+
+.hero-sub {
+  color: var(--text2);
+  font-size: 1.05rem;
+  margin-bottom: 2rem;
+  max-width: 480px;
+  line-height: 1.7;
+}
+
+.hero-btns { display: flex; gap: 1rem; flex-wrap: wrap; margin-bottom: 3rem; }
+
+.hero-stats {
+  display: flex;
+  gap: 2.5rem;
+  border-top: 1px solid var(--border);
+  padding-top: 2rem;
+}
+
+.stat { display: flex; flex-direction: column; }
+.stat-num { font-family: var(--font-mono); font-size: 1.6rem; font-weight: 700; color: var(--accent); }
+.stat-label { font-size: 0.8rem; color: var(--text2); text-transform: uppercase; letter-spacing: 1px; }
+
+.hero-visual {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.machine-card {
+  width: 220px;
+  height: 220px;
+  background: var(--bg3);
+  border: 1px solid var(--border2);
+  border-radius: var(--radius-lg);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.2rem;
+  position: relative;
+  animation: float 3s ease-in-out infinite;
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+
+.pulse-ring {
+  position: absolute;
+  inset: -12px;
+  border-radius: 28px;
+  border: 2px solid rgba(0,229,160,0.2);
+  animation: pulse 2s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.3; transform: scale(1.04); }
+}
+
+.machine-icon { font-size: 3.5rem; animation: spin 8s linear infinite; display: inline-block; }
+@keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+.fault-tags { display: flex; flex-direction: column; gap: 6px; align-items: center; }
+
+.tag {
+  padding: 3px 10px;
+  border-radius: 100px;
+  font-size: 0.72rem;
+  font-family: var(--font-mono);
+  font-weight: 700;
+}
+.tag-red { background: rgba(255,77,77,0.15); color: #ff8080; border: 1px solid rgba(255,77,77,0.3); }
+.tag-amber { background: rgba(255,179,71,0.15); color: #ffcc7a; border: 1px solid rgba(255,179,71,0.3); }
+.tag-green { background: rgba(0,229,160,0.12); color: var(--accent); border: 1px solid rgba(0,229,160,0.3); }
+
+/* DEVICES SECTION */
+.devices-section {
+  padding: 5rem 0;
+  background: var(--bg2);
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+}
+
+.section-title {
+  font-family: var(--font-mono);
+  font-size: 1.8rem;
+  text-align: center;
+  margin-bottom: 0.5rem;
+}
+
+.section-sub {
+  text-align: center;
+  color: var(--text2);
+  margin-bottom: 3rem;
+}
+
+.devices-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 1.2rem;
+}
+
+.device-card {
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 1.8rem;
+  transition: all 0.25s;
+  display: block;
+  position: relative;
+  overflow: hidden;
+}
+
+.device-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, rgba(0,229,160,0.04) 0%, transparent 60%);
+  opacity: 0;
+  transition: opacity 0.25s;
+}
+
+.device-card:hover {
+  border-color: rgba(0,229,160,0.4);
+  transform: translateY(-3px);
+}
+.device-card:hover::before { opacity: 1; }
+
+.device-icon { font-size: 2rem; margin-bottom: 0.8rem; display: block; }
+.device-card h3 { font-family: var(--font-mono); font-size: 1rem; margin-bottom: 0.5rem; }
+.device-card p { font-size: 0.88rem; color: var(--text2); line-height: 1.5; }
+
+.device-arrow {
+  position: absolute;
+  top: 1.5rem;
+  right: 1.5rem;
+  color: var(--accent);
+  font-size: 1.1rem;
+  opacity: 0;
+  transition: opacity 0.2s, transform 0.2s;
+}
+.device-card:hover .device-arrow { opacity: 1; transform: translateX(3px); }
+
+/* HOW SECTION */
+.how-section { padding: 5rem 0; }
+
+.steps {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.step {
+  flex: 1;
+  min-width: 180px;
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.5rem;
+}
+
+.step-num {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--accent);
+  margin-bottom: 0.8rem;
+  letter-spacing: 2px;
+}
+
+.step h3 { font-size: 1rem; font-weight: 600; margin-bottom: 0.4rem; }
+.step p { font-size: 0.85rem; color: var(--text2); }
+
+.step-arrow { color: var(--accent); font-size: 1.3rem; margin-top: 2rem; opacity: 0.5; }
+
+/* CTA */
+.cta-section {
+  padding: 5rem 0;
+  text-align: center;
+  background: var(--bg2);
+  border-top: 1px solid var(--border);
+}
+.cta-section h2 { font-family: var(--font-mono); font-size: 1.8rem; margin-bottom: 1rem; }
+.cta-section p { color: var(--text2); max-width: 500px; margin: 0 auto 2rem; }
+.cta-btns { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
+
+/* FOOTER */
+.footer {
+  border-top: 1px solid var(--border);
+  padding: 1.5rem;
+  text-align: center;
+  font-size: 0.85rem;
+  color: var(--text2);
+}
+
+/* PAGE HEADER */
+.page-header {
+  padding: 3rem 2rem 2rem;
+  max-width: 1100px;
+  margin: 0 auto;
+  border-bottom: 1px solid var(--border);
+}
+.page-header h1 { font-family: var(--font-mono); font-size: 1.8rem; margin-bottom: 0.4rem; }
+.page-header p { color: var(--text2); }
+
+/* FORM STYLES */
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+@media(max-width: 700px) { .form-grid { grid-template-columns: 1fr; } }
+
+.form-group { display: flex; flex-direction: column; gap: 0.5rem; }
+.form-group.full { grid-column: 1 / -1; }
+
+label.form-label {
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--text2);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+select, input[type="number"], input[type="text"], textarea {
+  background: var(--bg3);
+  border: 1px solid var(--border2);
+  border-radius: 8px;
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  padding: 0.65rem 0.9rem;
+  width: 100%;
+  transition: border-color 0.2s;
+  outline: none;
+}
+
+select:focus, input:focus, textarea:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(0,229,160,0.1);
+}
+
+textarea { resize: vertical; min-height: 100px; }
+
+.symptom-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 0.7rem;
+}
+
+.symptom-item {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.7rem 1rem;
+  cursor: pointer;
+  transition: all 0.2s;
+  font-size: 0.88rem;
+}
+
+.symptom-item input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+.symptom-item:hover { border-color: var(--border2); }
+.symptom-item.selected { border-color: var(--accent); background: rgba(0,229,160,0.07); color: var(--accent); }
+
+/* DIAGNOSE PAGE */
+.diagnose-layout {
+  display: grid;
+  grid-template-columns: 1fr 400px;
+  gap: 2rem;
+  padding: 2rem;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+@media(max-width:900px) { .diagnose-layout { grid-template-columns: 1fr; } }
+
+.diagnose-form {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 2rem;
+}
+
+.diagnose-form h2 {
+  font-family: var(--font-mono);
+  font-size: 1.1rem;
+  margin-bottom: 1.5rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.section-sep {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--accent);
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  margin: 1.5rem 0 0.8rem;
+  font-family: var(--font-mono);
+}
+
+/* RESULT PANEL */
+.result-panel {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 1.5rem;
+  position: sticky;
+  top: 80px;
+  height: fit-content;
+}
+
+.result-panel h2 {
+  font-family: var(--font-mono);
+  font-size: 1rem;
+  margin-bottom: 1rem;
+  padding-bottom: 0.8rem;
+  border-bottom: 1px solid var(--border);
+  color: var(--text2);
+}
+
+.result-placeholder {
+  text-align: center;
+  padding: 3rem 1rem;
+  color: var(--text2);
+}
+
+.result-placeholder .icon { font-size: 3rem; margin-bottom: 1rem; opacity: 0.4; }
+.result-placeholder p { font-size: 0.9rem; }
+
+.result-content { display: none; }
+
+.fault-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.4rem 0.9rem;
+  border-radius: 100px;
+  font-size: 0.8rem;
+  font-family: var(--font-mono);
+  font-weight: 700;
+  margin-bottom: 1rem;
+}
+
+.fault-badge.critical { background: rgba(255,77,77,0.15); color: #ff8080; border: 1px solid rgba(255,77,77,0.35); }
+.fault-badge.moderate { background: rgba(255,179,71,0.15); color: #ffcc7a; border: 1px solid rgba(255,179,71,0.35); }
+.fault-badge.minor { background: rgba(0,229,160,0.12); color: var(--accent); border: 1px solid rgba(0,229,160,0.3); }
+
+.fault-title {
+  font-family: var(--font-mono);
+  font-size: 1.15rem;
+  margin-bottom: 0.5rem;
+}
+
+.fault-desc { font-size: 0.88rem; color: var(--text2); margin-bottom: 1.2rem; line-height: 1.6; }
+
+.confidence-bar {
+  background: var(--bg3);
+  border-radius: 100px;
+  height: 6px;
+  margin-bottom: 1.5rem;
+  overflow: hidden;
+}
+.confidence-fill {
+  height: 100%;
+  background: var(--accent);
+  border-radius: 100px;
+  transition: width 1s ease;
+}
+.confidence-label { font-size: 0.78rem; color: var(--text2); margin-bottom: 0.3rem; font-family: var(--font-mono); }
+
+.fix-steps { list-style: none; padding: 0; }
+.fix-steps li {
+  display: flex;
+  gap: 0.8rem;
+  padding: 0.7rem 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 0.88rem;
+  line-height: 1.5;
+}
+.fix-steps li:last-child { border-bottom: none; }
+
+.step-dot {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: rgba(0,229,160,0.15);
+  border: 1px solid rgba(0,229,160,0.3);
+  color: var(--accent);
+  font-size: 0.7rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  font-family: var(--font-mono);
+  margin-top: 1px;
+}
+
+.safety-box {
+  background: rgba(255,77,77,0.07);
+  border: 1px solid rgba(255,77,77,0.25);
+  border-radius: 8px;
+  padding: 0.9rem 1rem;
+  font-size: 0.83rem;
+  color: #ff9090;
+  margin-top: 1rem;
+  line-height: 1.5;
+}
+
+.loading-state {
+  text-align: center;
+  padding: 3rem 1rem;
+}
+
+.spinner {
+  width: 40px;
+  height: 40px;
+  border: 3px solid var(--border2);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+  margin: 0 auto 1rem;
+}
+
+/* CHAT PAGE */
+.chat-layout {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 1.5rem 2rem;
+  display: flex;
+  flex-direction: column;
+  height: calc(100vh - 70px);
+}
+
+.chat-header {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 1rem;
+}
+
+.chat-avatar {
+  width: 42px;
+  height: 42px;
+  background: rgba(0,229,160,0.1);
+  border: 1px solid rgba(0,229,160,0.3);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.2rem;
+}
+
+.chat-info h3 { font-size: 0.95rem; font-weight: 600; }
+.chat-info p { font-size: 0.78rem; color: var(--accent); }
+
+.chat-messages {
+  flex: 1;
+  overflow-y: auto;
+  padding: 0.5rem 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.chat-messages::-webkit-scrollbar { width: 4px; }
+.chat-messages::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 2px; }
+
+.msg {
+  display: flex;
+  gap: 0.8rem;
+  align-items: flex-start;
+  max-width: 85%;
+}
+
+.msg.user { flex-direction: row-reverse; align-self: flex-end; }
+
+.msg-avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.85rem;
+  flex-shrink: 0;
+}
+
+.msg.ai .msg-avatar { background: rgba(0,229,160,0.1); border: 1px solid rgba(0,229,160,0.2); }
+.msg.user .msg-avatar { background: rgba(77,166,255,0.1); border: 1px solid rgba(77,166,255,0.2); }
+
+.msg-bubble {
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 0.75rem 1rem;
+  font-size: 0.9rem;
+  line-height: 1.6;
+}
+
+.msg.user .msg-bubble { background: rgba(0,229,160,0.08); border-color: rgba(0,229,160,0.2); }
+
+.msg-bubble strong { color: var(--accent); font-weight: 600; }
+
+.typing-indicator { display: flex; gap: 5px; padding: 0.5rem 0; }
+.typing-dot {
+  width: 7px; height: 7px;
+  background: var(--text2);
+  border-radius: 50%;
+  animation: bounce 1.2s ease-in-out infinite;
+}
+.typing-dot:nth-child(2) { animation-delay: 0.2s; }
+.typing-dot:nth-child(3) { animation-delay: 0.4s; }
+@keyframes bounce { 0%, 80%, 100% { transform: scale(0.7); opacity: 0.4; } 40% { transform: scale(1); opacity: 1; } }
+
+.chat-input-row {
+  display: flex;
+  gap: 0.7rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--border);
+  margin-top: 0.5rem;
+}
+
+.chat-input {
+  flex: 1;
+  background: var(--bg3);
+  border: 1px solid var(--border2);
+  border-radius: 10px;
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: 0.92rem;
+  padding: 0.7rem 1rem;
+  outline: none;
+  transition: border-color 0.2s;
+  resize: none;
+  height: 46px;
+}
+.chat-input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(0,229,160,0.1); }
+
+.send-btn {
+  background: var(--accent);
+  border: none;
+  border-radius: 10px;
+  color: #0a0a0f;
+  width: 46px;
+  height: 46px;
+  cursor: pointer;
+  font-size: 1.1rem;
+  transition: background 0.2s, transform 0.1s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.send-btn:hover { background: var(--accent2); }
+.send-btn:active { transform: scale(0.95); }
+
+.quick-prompts {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  padding-bottom: 0.8rem;
+}
+
+.quick-btn {
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: 100px;
+  color: var(--text2);
+  font-size: 0.78rem;
+  padding: 0.35rem 0.85rem;
+  cursor: pointer;
+  transition: all 0.2s;
+  font-family: var(--font-body);
+}
+.quick-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+/* HISTORY PAGE */
+.history-layout {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 2rem;
+}
+
+.history-list { display: flex; flex-direction: column; gap: 1rem; margin-top: 1.5rem; }
+
+.history-item {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.2rem 1.5rem;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  transition: border-color 0.2s;
+  cursor: pointer;
+}
+.history-item:hover { border-color: var(--border2); }
+
+.history-icon { font-size: 1.5rem; flex-shrink: 0; }
+.history-info { flex: 1; }
+.history-info h4 { font-size: 0.95rem; font-weight: 600; margin-bottom: 0.2rem; font-family: var(--font-mono); }
+.history-info p { font-size: 0.82rem; color: var(--text2); }
+.history-date { font-size: 0.78rem; color: var(--text2); flex-shrink: 0; font-family: var(--font-mono); }
+
+.severity-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.severity-dot.critical { background: var(--danger); }
+.severity-dot.moderate { background: var(--warn); }
+.severity-dot.minor { background: var(--accent); }
+
+.empty-state {
+  text-align: center;
+  padding: 4rem 1rem;
+  color: var(--text2);
+}
+.empty-state .icon { font-size: 3rem; opacity: 0.3; margin-bottom: 1rem; }
+.empty-state a { color: var(--accent); }
+
+/* ABOUT PAGE */
+.about-layout {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 2rem;
+}
+
+.about-section { margin-bottom: 3rem; }
+.about-section h2 { font-family: var(--font-mono); font-size: 1.3rem; margin-bottom: 1rem; color: var(--accent); }
+.about-section p { color: var(--text2); line-height: 1.8; margin-bottom: 1rem; }
+
+.feature-list { list-style: none; padding: 0; }
+.feature-list li {
+  display: flex;
+  gap: 0.7rem;
+  padding: 0.6rem 0;
+  font-size: 0.92rem;
+  color: var(--text2);
+  border-bottom: 1px solid var(--border);
+}
+.feature-list li:last-child { border-bottom: none; }
+.feature-list li::before { content: '✓'; color: var(--accent); font-weight: 700; flex-shrink: 0; }
+
+.tech-badges { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 0.8rem; }
+.tech-badge {
+  background: var(--bg3);
+  border: 1px solid var(--border2);
+  border-radius: 6px;
+  padding: 0.3rem 0.8rem;
+  font-size: 0.8rem;
+  font-family: var(--font-mono);
+  color: var(--text2);
+}
+
+/* ANALYZE BTN */
+.analyze-btn {
+  width: 100%;
+  padding: 0.9rem;
+  background: var(--accent);
+  color: #0a0a0f;
+  border: none;
+  border-radius: 10px;
+  font-family: var(--font-mono);
+  font-size: 0.95rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s, transform 0.1s;
+  margin-top: 1.5rem;
+  letter-spacing: 0.5px;
+}
+.analyze-btn:hover { background: var(--accent2); }
+.analyze-btn:active { transform: scale(0.98); }
+.analyze-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+/* MOBILE */
+@media(max-width: 768px) {
+  .nav-links { display: none; }
+  .hamburger { display: flex; }
+  .nav-links.open {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    position: absolute;
+    top: 60px;
+    left: 0;
+    right: 0;
+    background: var(--bg2);
+    border-bottom: 1px solid var(--border);
+    padding: 1rem 2rem;
+  }
+  .nav-links.open li { padding: 0.5rem 0; border-bottom: 1px solid var(--border); }
+
+  .hero { flex-direction: column; padding: 3rem 1.5rem; text-align: center; }
+  .hero-btns { justify-content: center; }
+  .hero-stats { justify-content: center; }
+  .hero-visual { display: none; }
+  .steps { flex-direction: column; }
+  .step-arrow { display: none; }
+}
+
+</style>
+</head>
+<body>
+<nav class="navbar">
+  <div class="nav-brand">
+    <span class="nav-icon">⚡</span>
+    <span class="nav-title">ElectroFault <span class="accent">AI</span></span>
+  </div>
+  <ul class="nav-links" id="navLinks">
+    <li><a href="index.html">Home</a></li>
+    <li><a href="diagnose.html" class="active">Diagnose</a></li>
+    <li><a href="chat.html">AI Chat</a></li>
+    <li><a href="history.html">History</a></li>
+    <li><a href="about.html">About</a></li>
+  </ul>
+  <button class="hamburger" id="hamburger" aria-label="Toggle menu">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<div class="page-header">
+  <h1>⚙ Fault Diagnosis Tool</h1>
+  <p>Select your device, describe symptoms, enter readings — get an AI-powered diagnosis</p>
+</div>
+
+<div class="diagnose-layout">
+  <div class="diagnose-form">
+    <h2>// Device & Symptoms</h2>
+
+    <div class="form-grid">
+      <div class="form-group full">
+        <label class="form-label">Device Category</label>
+        <select id="deviceCategory" onchange="updateSymptoms()">
+          <option value="">— Select device type —</option>
+          <option value="motor">AC/DC Motor</option>
+          <option value="transformer">Transformer</option>
+          <option value="generator">Generator</option>
+          <option value="appliance">Home Appliance</option>
+          <option value="industrial">Industrial Equipment</option>
+          <option value="wiring">Wiring & Circuits</option>
+        </select>
+      </div>
+
+      <div class="form-group full" id="applianceTypeGroup" style="display:none;">
+        <label class="form-label">Appliance Type</label>
+        <select id="applianceType">
+          <option value="">— Select appliance —</option>
+          <option value="refrigerator">Refrigerator / Freezer</option>
+          <option value="washing_machine">Washing Machine</option>
+          <option value="ac">Air Conditioner</option>
+          <option value="fan">Fan / Ceiling Fan</option>
+          <option value="microwave">Microwave Oven</option>
+          <option value="iron">Electric Iron</option>
+          <option value="water_heater">Water Heater</option>
+          <option value="blender">Blender / Mixer</option>
+          <option value="tv">Television / Electronics</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Make / Model (optional)</label>
+        <input type="text" id="modelName" placeholder="e.g. Siemens 1LA7, Samsung WM...">
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Age of device</label>
+        <select id="deviceAge">
+          <option value="">Unknown</option>
+          <option value="new">Less than 1 year</option>
+          <option value="medium">1–5 years</option>
+          <option value="old">5–10 years</option>
+          <option value="very_old">Over 10 years</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="section-sep">// Observed Symptoms</div>
+    <div class="symptom-grid" id="symptomGrid">
+      <div style="color:var(--text2); font-size:0.88rem; padding:1rem 0;">Select a device category above to see relevant symptoms.</div>
+    </div>
+
+    <div class="section-sep">// Sensor Measurements (optional)</div>
+    <div class="form-grid">
+      <div class="form-group">
+        <label class="form-label">Voltage (V)</label>
+        <input type="number" id="voltage" placeholder="e.g. 220">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Current (A)</label>
+        <input type="number" id="current" placeholder="e.g. 5.2">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Temperature (°C)</label>
+        <input type="number" id="temperature" placeholder="e.g. 85">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Frequency (Hz)</label>
+        <input type="number" id="frequency" placeholder="e.g. 50">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Resistance (Ω)</label>
+        <input type="number" id="resistance" placeholder="e.g. 2.5">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Power (W / kW)</label>
+        <input type="number" id="power" placeholder="e.g. 1500">
+      </div>
+    </div>
+
+    <div class="section-sep">// Additional Context</div>
+    <div class="form-group">
+      <label class="form-label">Describe the problem in your own words</label>
+      <textarea id="problemDesc" placeholder="e.g. The motor makes a humming noise when it starts and trips the breaker after 5 minutes of operation..."></textarea>
+    </div>
+
+    <button class="analyze-btn" id="analyzeBtn" onclick="runDiagnosis()">
+      ⚡ Analyze & Diagnose
+    </button>
+  </div>
+
+  <div class="result-panel" id="resultPanel">
+    <h2>// Diagnosis Result</h2>
+    <div class="result-placeholder" id="resultPlaceholder">
+      <div class="icon">🔍</div>
+      <p>Fill in the form and click<br><strong style="color:var(--accent)">Analyze & Diagnose</strong><br>to get your AI-powered result.</p>
+    </div>
+    <div class="loading-state" id="loadingState" style="display:none;">
+      <div class="spinner"></div>
+      <p style="color:var(--text2);font-size:0.88rem;">AI is analyzing your symptoms...</p>
+    </div>
+    <div class="result-content" id="resultContent"></div>
+  </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  const hamburger = document.getElementById('hamburger');
+  const navLinks = document.getElementById('navLinks');
+  if (hamburger && navLinks) {
+    hamburger.addEventListener('click', function () {
+      navLinks.classList.toggle('open');
+    });
+  }
+
+  const params = new URLSearchParams(window.location.search);
+  const device = params.get('device');
+  if (device && document.getElementById('deviceCategory')) {
+    document.getElementById('deviceCategory').value = device;
+    if (typeof updateSymptoms === 'function') updateSymptoms();
+  }
+});
+
+function saveToHistory(entry) {
+  const history = JSON.parse(localStorage.getItem('electrofault_history') || '[]');
+  entry.id = Date.now();
+  entry.date = new Date().toLocaleString();
+  history.unshift(entry);
+  if (history.length > 50) history.pop();
+  localStorage.setItem('electrofault_history', JSON.stringify(history));
+}
+
+function getHistory() {
+  return JSON.parse(localStorage.getItem('electrofault_history') || '[]');
+}
+
+</script>
+<script>
+const SYMPTOMS = {
+  motor: [
+    'Does not start', 'Starts slowly', 'Overheating', 'Excessive vibration',
+    'Unusual noise (humming)', 'Unusual noise (grinding)', 'Burning smell',
+    'Trips circuit breaker', 'Low speed / torque', 'Runs in wrong direction',
+    'Sparks from motor', 'Shaft locked / seized', 'High current draw',
+    'Intermittent operation', 'Smoke from windings'
+  ],
+  transformer: [
+    'No output voltage', 'Low output voltage', 'High output voltage',
+    'Overheating', 'Loud humming / buzzing', 'Burning smell', 'Oil leaking',
+    'Buchholz relay tripping', 'High temperature alarm', 'Winding fault alarm',
+    'Blown fuses on primary', 'Blown fuses on secondary', 'Insulation discoloration',
+    'Corona discharge (crackling)', 'Tripping on load'
+  ],
+  generator: [
+    'No voltage output', 'Low voltage output', 'Unstable voltage (fluctuating)',
+    'High voltage output', 'Engine starts but no power', 'Low frequency',
+    'High frequency', 'Overloading / trips', 'Excitation failure',
+    'Excessive vibration', 'Overheating', 'Abnormal engine noise',
+    'AVR indicator fault', 'Low power factor', 'Black smoke from exhaust'
+  ],
+  appliance: [
+    'Does not turn on', 'Turns on but does not work', 'Overheating',
+    'Making loud noise', 'Vibrating excessively', 'Burning smell', 'Sparking',
+    'Trips circuit breaker / blows fuse', 'Intermittent operation',
+    'Not cooling (fridge/AC)', 'Not heating (iron/heater/oven)',
+    'Water leaking', 'Control panel unresponsive', 'Error code on display',
+    'Drum not spinning (washer)', 'Compressor not running'
+  ],
+  industrial: [
+    'Motor overload trip', 'Phase imbalance alarm', 'High temperature',
+    'Vibration above threshold', 'Low insulation resistance', 'Drive fault',
+    'PLC output failure', 'Contactor not engaging', 'Overload relay tripping',
+    'Power factor too low', 'Harmonic distortion', 'Bearing failure alarm',
+    'Belt / coupling failure', 'Pump cavitation', 'Pressure switch fault'
+  ],
+  wiring: [
+    'No power at outlet', 'Breaker trips immediately', 'Breaker trips on load',
+    'Partial power (some circuits dead)', 'Flickering lights',
+    'Burning smell from panel', 'Sparking at outlet or switch',
+    'Electric shock felt', 'Earth leakage trip (RCD/GFCI)',
+    'Insulation resistance too low', 'Neutral wire fault', 'Open circuit',
+    'Short circuit confirmed', 'Overloaded circuit', 'Loose connection heat'
+  ]
+};
+
+const FAULT_DB = {
+  motor: [
+    {
+      name: 'Stator Winding Short Circuit',
+      symptoms: ['Does not start', 'Burning smell', 'Trips circuit breaker', 'High current draw', 'Smoke from windings'],
+      severity: 'critical',
+      confidence: 92,
+      description: 'One or more stator winding coils have developed an inter-turn or phase-to-phase short circuit, causing excessive current and heat. This is commonly caused by insulation deterioration from age, moisture, or overloading.',
+      fixes: [
+        'Immediately isolate the motor from the power supply and lock out / tag out (LOTO)',
+        'Use a megohmmeter to test insulation resistance between phases and to earth — values below 1MΩ indicate serious insulation damage',
+        'Measure winding resistance on each phase with a multimeter — unequal values confirm shorted coils',
+        'If the motor is repairable, send to a rewind workshop to replace the shorted winding coils',
+        'Check and replace bearings and seals during rewind if the motor is old',
+        'Before reinstalling, check supply voltage balance across all three phases',
+        'Consider adding thermal overload protection (PTC thermistors) to prevent recurrence'
+      ],
+      safety: '⚠ DANGER: A shorted winding can cause the motor casing to become live. Test for earth voltage before touching. Always isolate at the supply panel AND at the motor terminals.'
+    },
+    {
+      name: 'Bearing Failure',
+      symptoms: ['Excessive vibration', 'Unusual noise (grinding)', 'Overheating', 'Unusual noise (humming)'],
+      severity: 'moderate',
+      confidence: 88,
+      description: 'Motor bearings have worn, lost lubrication, or are contaminated. Bearing failure is the most common cause of motor failure. It produces distinctive grinding or squealing noises and causes vibration and heat at the bearing housing.',
+      fixes: [
+        'Isolate and lock out the motor safely',
+        'Use a vibration analyzer or simply place a screwdriver handle against the bearing housing — grinding or rough feel confirms bearing wear',
+        'Remove the motor end shields carefully and inspect the bearings visually',
+        'Replace both DE (drive end) and NDE (non-drive end) bearings simultaneously even if only one is noisy',
+        'Use the correct bearing type and size as per the motor nameplate or manual',
+        'Clean bearing housings thoroughly before fitting new bearings',
+        'Apply correct grade of grease — do not over-grease (fills 30–50% of space only)',
+        'Check shaft alignment after reassembly using a dial indicator'
+      ],
+      safety: '⚠ Always use a bearing puller to remove old bearings — do not hammer directly on the bearing race. Incorrect fitting will damage new bearings immediately.'
+    },
+    {
+      name: 'Single Phasing (Phase Loss)',
+      symptoms: ['Starts slowly', 'Low speed / torque', 'Overheating', 'Trips circuit breaker', 'High current draw'],
+      severity: 'critical',
+      confidence: 85,
+      description: 'One of the three supply phases has been lost, causing the motor to run on two phases. This results in very high current in the remaining windings, rapid overheating, and eventual winding burnout if not corrected quickly.',
+      fixes: [
+        'Shut down the motor immediately to prevent winding burnout',
+        'Check all three phase voltages at the supply terminals with a multimeter',
+        'Inspect and test all three fuses — replace any blown fuse',
+        'Check contactors and overload relay contacts for open or pitted contacts',
+        'Inspect the supply cable for any broken core',
+        'Test motor winding resistance on all three phases — elevated resistance on one phase may indicate heat damage',
+        'After repairs, use a phase sequence meter before restarting to confirm correct rotation',
+        'Install a phase failure relay or electronic motor protection relay to prevent recurrence'
+      ],
+      safety: '⚠ Do not attempt to restart the motor until all three phases are confirmed balanced. Running on single phase even briefly causes permanent winding damage.'
+    },
+    {
+      name: 'Overloading',
+      symptoms: ['Overheating', 'Trips circuit breaker', 'Low speed / torque', 'Burning smell'],
+      severity: 'moderate',
+      confidence: 80,
+      description: 'The motor is being driven beyond its rated load. The driven machine (pump, compressor, conveyor) is requiring more torque than the motor can supply at rated current, causing overheating and protection tripping.',
+      fixes: [
+        'Measure running current with a clamp meter and compare to motor nameplate FLA (Full Load Amps)',
+        'Reduce the mechanical load on the motor — check for jammed or over-tight belts, blocked pumps, or seized couplings',
+        'Check the overload relay setting — it should be set to 100–115% of nameplate FLA',
+        'Inspect driven machine for wear, blockages, or misalignment that increases load torque',
+        'Check supply voltage — low voltage increases current draw at the same power',
+        'If the load has legitimately grown, upsize the motor to the next power rating',
+        'Consider adding a Variable Frequency Drive (VFD) to regulate speed and torque'
+      ],
+      safety: '⚠ Always check motor temperature after corrective actions before returning to full-time operation.'
+    },
+    {
+      name: 'Rotor Fault (Broken Rotor Bars)',
+      symptoms: ['Low speed / torque', 'Unusual noise (humming)', 'Excessive vibration', 'Intermittent operation'],
+      severity: 'moderate',
+      confidence: 75,
+      description: 'In squirrel cage induction motors, broken or cracked rotor bars create asymmetric magnetic fields, causing speed fluctuations, torque pulsations, and increased vibration. Often identified by a characteristic "growling" at partial load.',
+      fixes: [
+        'Perform a motor current signature analysis (MCSA) — broken bars show sideband frequencies at f ± 2sf (where s is slip)',
+        'Check rotor visually if accessible — look for cracked or melted rotor bars',
+        'Test rotor resistance if motor is a wound-rotor type',
+        'Broken squirrel cage bars typically require rotor replacement or motor replacement',
+        'For wound rotor motors, inspect and clean slip rings and check rotor connections',
+        'Verify supply voltage balance — phase imbalance stresses rotor bars'
+      ],
+      safety: '⚠ Allow motor to cool fully before internal inspection. Lock out power supply.'
+    }
+  ],
+  transformer: [
+    {
+      name: 'Winding Insulation Failure',
+      symptoms: ['No output voltage', 'Burning smell', 'Tripping on load', 'Blown fuses on primary', 'Insulation discoloration'],
+      severity: 'critical',
+      confidence: 90,
+      description: 'The insulation between transformer winding layers or between primary and secondary has broken down, causing internal short circuits. This can result in catastrophic failure, fire, or explosion in oil-cooled units.',
+      fixes: [
+        'Isolate transformer immediately from both HV and LV sides — use proper HV isolation procedures',
+        'Perform insulation resistance test (1000V megger) between windings and between each winding and earth',
+        'Test winding resistance on both primary and secondary and compare to nameplate values',
+        'If oil-cooled, test oil dielectric strength — send oil sample for dissolved gas analysis (DGA)',
+        'For small dry-type transformers: rewinding may be economical',
+        'For large power transformers: contact specialist transformer repair firm for full assessment',
+        'Install differential protection relay to detect future winding faults early'
+      ],
+      safety: '⚠ EXTREME DANGER: High-voltage transformers retain charge even after isolation. Always use proper earthing sticks and follow HV switching procedures. Never work alone.'
+    },
+    {
+      name: 'Overloading / Overheating',
+      symptoms: ['Overheating', 'Tripping on load', 'High temperature alarm', 'Loud humming / buzzing'],
+      severity: 'moderate',
+      confidence: 86,
+      description: 'The transformer is supplying more load than its rated kVA. Continuous overloading degrades insulation life rapidly — every 6°C above rated temperature halves insulation life (IEEE rule of thumb).',
+      fixes: [
+        'Measure load current on all secondary terminals with a clamp meter',
+        'Calculate total load in kVA and compare to nameplate rating',
+        'Shed non-essential loads to bring transformer within its rated capacity',
+        'Check cooling fans and oil radiators are functioning (for ONAN/ONAF types)',
+        'Clean dust and debris from cooling fins on dry-type transformers',
+        'Check oil level and condition in oil-cooled units',
+        'Consider load-shedding schedule or load transfer to parallel transformer',
+        'For permanent load growth, install an additional transformer and split the load'
+      ],
+      safety: '⚠ Do not attempt to work on the transformer while energized. Transformer enclosures can be HOT — allow cooling before opening.'
+    },
+    {
+      name: 'Core Saturation / Over-Excitation',
+      symptoms: ['Loud humming / buzzing', 'Overheating', 'High voltage output'],
+      severity: 'moderate',
+      confidence: 78,
+      description: 'The transformer core is being driven into saturation due to overvoltage on the primary or operation at below-rated frequency. Saturation causes high magnetizing current, significant noise, and heating.',
+      fixes: [
+        'Measure primary voltage — compare to transformer nameplate rated voltage',
+        'Check supply frequency with a frequency meter',
+        'If primary voltage is high, contact the utility or check voltage regulator settings',
+        'Reduce primary voltage by adjusting tap changer — change to a higher voltage tap',
+        'Check for harmonic sources (VFDs, UPS systems) on the supply that may cause flux distortion',
+        'Test no-load current — saturation causes abnormally high no-load current'
+      ],
+      safety: '⚠ Tap changer adjustment must only be done after de-energizing the transformer.'
+    }
+  ],
+  generator: [
+    {
+      name: 'AVR (Automatic Voltage Regulator) Fault',
+      symptoms: ['Low voltage output', 'High voltage output', 'Unstable voltage (fluctuating)', 'AVR indicator fault'],
+      severity: 'critical',
+      confidence: 89,
+      description: 'The AVR senses output voltage and controls excitation current to the alternator field. A faulty AVR causes uncontrolled voltage — either collapsed output or dangerously high voltage that can destroy connected equipment.',
+      fixes: [
+        'Turn off the generator and connected load before diagnosis',
+        'Measure DC excitation voltage at AVR output terminals — should be 10–60VDC depending on model',
+        'Check AVR sensing voltage input matches the alternator output voltage rating on AVR label',
+        'Inspect AVR for burnt components, corroded connections, or damaged sensing wires',
+        'Test the AVR by replacing with a known-good unit of the same model',
+        'Check the alternator excitation winding resistance — open circuit will cause zero output',
+        'Verify the AVR trim potentiometer is within adjustment range',
+        'If AVR is confirmed faulty, replace with correct part number from manufacturer'
+      ],
+      safety: '⚠ Never run a generator with uncontrolled high voltage — it will destroy all connected electrical equipment and can cause fire.'
+    },
+    {
+      name: 'Excitation Failure / Loss of Residual Magnetism',
+      symptoms: ['No voltage output', 'Engine starts but no power', 'Low voltage output'],
+      severity: 'moderate',
+      confidence: 82,
+      description: 'The alternator has lost the residual magnetism needed to build up voltage at start. This commonly happens after a new rewind, long storage, or if the field was connected to reverse polarity. The alternator spins but produces no output.',
+      fixes: [
+        'Confirm engine is running at correct speed (measure frequency — should be 50Hz or 60Hz)',
+        'Check that the main circuit breaker and output connections are intact',
+        'Re-flash the field: Connect a 12V battery positive to the F+ terminal and negative to F- for 2–3 seconds while generator is running — this restores residual magnetism',
+        'If flashing restores voltage, check AVR — the residual loss may have been caused by AVR fault',
+        'Check the rotating diodes (rectifier bridge) on the exciter — open diodes cause loss of excitation',
+        'Test exciter output voltage with a multimeter across exciter stator terminals'
+      ],
+      safety: '⚠ When flashing the field, do not leave battery connected more than 3 seconds — it will overheat the field winding.'
+    },
+    {
+      name: 'Engine Speed / Frequency Problem',
+      symptoms: ['Low frequency', 'High frequency', 'Unstable voltage (fluctuating)', 'Low voltage output'],
+      severity: 'moderate',
+      confidence: 84,
+      description: 'Generator output frequency is directly proportional to engine speed. Low frequency indicates engine running slow (governor fault, fuel issue, or overload). High frequency indicates overspeeding (governor fault, runaway condition).',
+      fixes: [
+        'Measure output frequency with a multimeter or frequency meter',
+        'For low frequency: check engine fuel supply, air filter, fuel filter, and fuel injectors',
+        'Adjust the governor speed control — turn clockwise to increase speed on most mechanical governors',
+        'For electronic governors (EFI engines): check governor module and speed sensor',
+        'For high frequency: reduce load; check governor stability adjustment screw',
+        'Check engine RPM directly — for 50Hz: 4-pole = 1500 RPM, 2-pole = 3000 RPM',
+        'If speed is correct but frequency wrong, check number of pole pairs on alternator nameplate'
+      ],
+      safety: '⚠ An overspeeding generator is dangerous — shut down immediately if frequency rises above 10% of rated value.'
+    }
+  ],
+  appliance: [
+    {
+      name: 'Compressor Failure (Refrigerator/AC)',
+      symptoms: ['Not cooling (fridge/AC)', 'Compressor not running', 'Turns on but does not work', 'Making loud noise'],
+      severity: 'critical',
+      confidence: 87,
+      description: 'The compressor is the heart of the refrigeration cycle. Failure can be electrical (motor winding fault, capacitor failure) or mechanical (seized compressor, loss of refrigerant). A failed compressor results in no cooling at all.',
+      fixes: [
+        'Check if the compressor is receiving voltage — use a multimeter at the compressor terminals',
+        'Test the start capacitor and run capacitor with a capacitor tester — swollen or leaking capacitors need replacement',
+        'Check the overload protector on the compressor body — reset it if it has tripped',
+        'Measure compressor motor winding resistance between all terminals (C-S, C-R, S-R) — open winding means failed motor',
+        'Listen for a clicking sound (compressor trying to start but failing) — often indicates bad capacitor or seized compressor',
+        'Check refrigerant pressure with gauge set — zero pressure means total refrigerant loss (leak)',
+        'If compressor is mechanically seized, replacement is the only option',
+        'For sealed-system refrigerant leaks, a qualified refrigeration engineer must repair and recharge'
+      ],
+      safety: '⚠ Refrigerant handling requires certification in most countries. Do not attempt to open the refrigerant system without proper training and equipment.'
+    },
+    {
+      name: 'Heating Element Failure',
+      symptoms: ['Not heating (iron/heater/oven)', 'Turns on but does not work', 'Does not turn on'],
+      severity: 'moderate',
+      confidence: 90,
+      description: 'The resistive heating element has broken, burnt out, or developed an open circuit. This is one of the most common appliance faults and is straightforward to diagnose and repair.',
+      fixes: [
+        'Unplug the appliance completely before any testing or repair',
+        'Access the heating element and perform a continuity/resistance test with a multimeter',
+        'A good element will show resistance of typically 10–80 ohms; an open circuit (infinite resistance) confirms failure',
+        'Replace the element with an exact part number — check the wattage rating matches',
+        'Inspect the element for visible burn marks, breaks, or carbon deposits',
+        'Check the thermal fuse in series with the element — a blown thermal fuse will also cause no-heat',
+        'For electric irons: check the thermostat/temperature control as well',
+        'Ensure new element is correctly seated and all connections are tight before power-up'
+      ],
+      safety: '⚠ Always unplug from mains before opening any appliance. Test for mains voltage absence with a tester before touching internal components.'
+    },
+    {
+      name: 'Washing Machine — Drum Motor or Control Board Fault',
+      symptoms: ['Drum not spinning (washer)', 'Does not turn on', 'Turns on but does not work', 'Error code on display'],
+      severity: 'moderate',
+      confidence: 83,
+      description: 'Drum not spinning can be caused by a worn carbon brush on the drive motor, a faulty motor control board (MCB), a broken drive belt, or a failed door interlock switch that prevents the cycle from starting.',
+      fixes: [
+        'Check the drive belt — open the back panel and inspect if belt is intact and tensioned correctly',
+        'Check carbon brushes on the motor — worn brushes (less than 5mm) cause intermittent or no drum movement',
+        'Inspect the door/lid interlock switch with a multimeter for continuity when closed',
+        'Check for error codes in the display and look up code in the user manual for specific fault',
+        'Inspect the motor control board for burnt components, swollen capacitors, or scorch marks',
+        'Test the motor directly with a controlled voltage if safe to do so',
+        'Check pump filter — a blocked filter can cause the machine to halt mid-cycle',
+        'Reset the machine: unplug for 5 minutes, then reconnect'
+      ],
+      safety: '⚠ Always disconnect from mains power before opening washing machine panels. The capacitor on the motor can hold charge.'
+    },
+    {
+      name: 'Capacitor Failure (Fan / AC Motor)',
+      symptoms: ['Does not start', 'Makes loud noise', 'Low speed / torque', 'Turns on but does not work'],
+      severity: 'moderate',
+      confidence: 88,
+      description: 'Single-phase motors (fans, air conditioner fan/compressor) use a start or run capacitor to create the phase shift needed to produce starting torque. A failed capacitor causes the motor to hum but not start, or run at reduced speed.',
+      fixes: [
+        'Isolate and unplug the equipment',
+        'Locate the capacitor — typically a cylindrical component near the motor',
+        'Visually inspect for swollen top, bulging sides, or oil leakage — these confirm failure',
+        'Test with a capacitor meter or digital multimeter in capacitance mode',
+        'Compare measured capacitance to value printed on the capacitor label (e.g. 12µF, 25µF)',
+        'Replace with same capacitance (µF) and same or higher voltage rating',
+        'Check that replacement is same type — start capacitor (AC electrolytic) or run capacitor (AC film type)',
+        'After replacement test motor for correct speed and smooth starting'
+      ],
+      safety: '⚠ Capacitors store charge even when power is disconnected. Discharge the capacitor through a 10kΩ resistor before handling.'
+    }
+  ],
+  industrial: [
+    {
+      name: 'Phase Imbalance / Voltage Unbalance',
+      symptoms: ['Phase imbalance alarm', 'Motor overload trip', 'High temperature', 'Vibration above threshold'],
+      severity: 'critical',
+      confidence: 86,
+      description: 'Supply voltage is not equal across all three phases. Even a 2% voltage unbalance causes 8% current unbalance and significant additional heating in motor windings. Persistent imbalance causes premature motor failure.',
+      fixes: [
+        'Measure all three phase voltages L1-L2, L2-L3, L1-L3 with a true-RMS multimeter',
+        'Calculate % unbalance: (max deviation from average / average) × 100 — should be under 1%',
+        'Check transformer connections on HV side for loose or corroded terminals',
+        'Measure single-phase loads distribution — imbalance often caused by unequal single-phase loading',
+        'Redistribute single-phase loads across phases to balance currents',
+        'Inspect all contactors and fuses for resistance differences between phases',
+        'Install a voltage unbalance relay (type F relay) as protection',
+        'Contact utility if unbalance is on the supply side'
+      ],
+      safety: '⚠ Phase voltage measurements must be taken by a qualified person using a properly rated CAT III/IV multimeter.'
+    }
+  ],
+  wiring: [
+    {
+      name: 'Earth Leakage / Insulation Breakdown',
+      symptoms: ['Earth leakage trip (RCD/GFCI)', 'Electric shock felt', 'Low insulation resistance', 'Insulation resistance too low'],
+      severity: 'critical',
+      confidence: 91,
+      description: 'Current is leaking from live conductors to earth through damaged insulation. This is both a shock hazard and a fire risk. The RCD/GFCI trips because current in the live and neutral conductors is no longer equal.',
+      fixes: [
+        'Do not reset the RCD repeatedly — find the fault first',
+        'Isolate all circuits from the tripping RCD one by one to identify the faulty circuit',
+        'With the faulty circuit isolated and de-energized, test insulation resistance with a 500V megger between live-neutral-earth',
+        'Values below 1MΩ indicate damaged insulation — inspect cable runs for physical damage, rodent damage, or water ingress',
+        'Check all socket outlets, light fittings, and appliance connection points for moisture or damage',
+        'Identify and replace the section of damaged cable or faulty accessory',
+        'After repair, verify insulation resistance is above 100MΩ before re-energizing',
+        'Test RCD operation with test button after restoration'
+      ],
+      safety: '⚠ Electric shock can be fatal. If anyone has received a shock from this circuit, seek medical attention even if they feel fine — internal injuries from electrical shock may be delayed. Never bypass or remove the RCD.'
+    },
+    {
+      name: 'Short Circuit',
+      symptoms: ['Breaker trips immediately', 'Short circuit confirmed', 'Sparking at outlet or switch', 'Burning smell from panel'],
+      severity: 'critical',
+      confidence: 93,
+      description: 'A low-resistance path has formed between live conductors (line-to-neutral or line-to-earth), causing near-infinite current to flow instantaneously. The circuit breaker trips immediately as designed. This fault is a serious fire hazard.',
+      fixes: [
+        'Do not reset the breaker — identify and clear the fault first',
+        'Isolate the affected circuit and test with a continuity meter between L and N conductors (unplugged from supply)',
+        'Disconnect all loads (unplug appliances) and retest — if short clears, suspect an appliance',
+        'Test each appliance individually to find the faulty one',
+        'If short persists with all loads disconnected, the fault is in the fixed wiring or socket/switch',
+        'Inspect sockets and switches for internal short caused by loose wires touching, insect damage, or water',
+        'For in-wall cable faults, a cable fault locator (TDR) can pinpoint the location without opening walls',
+        'Replace damaged cables, sockets, or switches as needed',
+        'After repair, test insulation resistance and verify correct operation before restoring supply'
+      ],
+      safety: '⚠ A short circuit can cause instant ignition of surrounding materials. Check for any signs of heat damage or smouldering in the area around the fault before and after repair.'
+    },
+    {
+      name: 'Overloaded Circuit',
+      symptoms: ['Breaker trips on load', 'Flickering lights', 'Overloaded circuit'],
+      severity: 'moderate',
+      confidence: 85,
+      description: 'The total current demand of connected loads exceeds the circuit breaker or fuse rating. The thermal element of the breaker heats up slowly and trips after sustained overload. This is a fire hazard in the wiring.',
+      fixes: [
+        'List all appliances connected to the tripping circuit and calculate total wattage',
+        'Divide by supply voltage to get current: I = P/V (e.g. 2000W ÷ 230V = 8.7A)',
+        'Compare to circuit breaker rating — a 10A breaker will trip with sustained loads above 8–9A',
+        'Move high-power loads (heaters, kettles, microwaves) to other circuits',
+        'If this is a regularly overloaded circuit, install an additional circuit with its own breaker',
+        'Never replace the breaker with a higher-rated one without verifying the cable can carry the extra current',
+        'Check for loose connections in sockets and junction boxes — these add resistance and heat'
+      ],
+      safety: '⚠ Overloaded wiring is a leading cause of electrical fires. Cable can overheat and ignite inside walls without any visible warning.'
+    }
+  ]
+};
+
+function updateSymptoms() {
+  const category = document.getElementById('deviceCategory').value;
+  const grid = document.getElementById('symptomGrid');
+  const appGroup = document.getElementById('applianceTypeGroup');
+
+  if (!category) {
+    grid.innerHTML = '<div style="color:var(--text2); font-size:0.88rem; padding:1rem 0;">Select a device category above to see relevant symptoms.</div>';
+    if (appGroup) appGroup.style.display = 'none';
+    return;
+  }
+
+  if (appGroup) appGroup.style.display = category === 'appliance' ? 'flex' : 'none';
+
+  const symptoms = SYMPTOMS[category] || [];
+  grid.innerHTML = symptoms.map(s => `
+    <label class="symptom-item" onclick="this.classList.toggle('selected'); this.querySelector('input').checked = !this.querySelector('input').checked;">
+      <input type="checkbox" value="${s}" style="pointer-events:none;"> ${s}
+    </label>
+  `).join('');
+}
+
+function getSelectedSymptoms() {
+  return Array.from(document.querySelectorAll('.symptom-item.selected'))
+    .map(el => el.querySelector('input').value);
+}
+
+function getMeasurements() {
+  return {
+    voltage: document.getElementById('voltage').value,
+    current: document.getElementById('current').value,
+    temperature: document.getElementById('temperature').value,
+    frequency: document.getElementById('frequency').value,
+    resistance: document.getElementById('resistance').value,
+    power: document.getElementById('power').value
+  };
+}
+
+function localDiagnose(category, symptoms, measurements) {
+  if (!category || symptoms.length === 0) return null;
+  const faults = FAULT_DB[category] || [];
+  let best = null;
+  let bestScore = 0;
+
+  faults.forEach(fault => {
+    const matches = fault.symptoms.filter(s => symptoms.includes(s)).length;
+    if (matches === 0) return;
+    let score = matches / fault.symptoms.length;
+
+    if (measurements.temperature > 80 && (fault.name.includes('heat') || fault.name.toLowerCase().includes('heat'))) score += 0.1;
+    if (measurements.current && parseFloat(measurements.current) > 0 && fault.symptoms.includes('High current draw')) score += 0.1;
+
+    if (score > bestScore) {
+      bestScore = score;
+      best = { ...fault, confidence: Math.min(99, Math.round(fault.confidence * (0.7 + 0.3 * score))) };
+    }
+  });
+  return best;
+}
+
+async function runDiagnosis() {
+  const category = document.getElementById('deviceCategory').value;
+  const symptoms = getSelectedSymptoms();
+  const measurements = getMeasurements();
+  const desc = document.getElementById('problemDesc').value.trim();
+  const model = document.getElementById('modelName').value.trim();
+  const age = document.getElementById('deviceAge').value;
+
+  if (!category) { alert('Please select a device category.'); return; }
+  if (symptoms.length === 0 && !desc) { alert('Please select at least one symptom or describe the problem.'); return; }
+
+  const btn = document.getElementById('analyzeBtn');
+  btn.disabled = true;
+  btn.textContent = '⏳ Analyzing...';
+
+  document.getElementById('resultPlaceholder').style.display = 'none';
+  document.getElementById('resultContent').style.display = 'none';
+  document.getElementById('loadingState').style.display = 'block';
+
+  const localResult = localDiagnose(category, symptoms, measurements);
+
+  const measurementStr = Object.entries(measurements)
+    .filter(([k, v]) => v)
+    .map(([k, v]) => `${k}: ${v}`)
+    .join(', ');
+
+  const prompt = `You are an expert electrical engineer and fault diagnostician. Analyze this electrical fault report and provide a detailed diagnosis.
+
+Device category: ${category}
+${model ? 'Model: ' + model : ''}
+${age ? 'Device age: ' + age : ''}
+Observed symptoms: ${symptoms.length > 0 ? symptoms.join(', ') : 'None selected'}
+${measurementStr ? 'Measurements: ' + measurementStr : ''}
+${desc ? 'User description: ' + desc : ''}
+${localResult ? 'Expert system pre-diagnosis: ' + localResult.name : ''}
+
+Provide your diagnosis in this EXACT JSON format (no markdown, no extra text, just JSON):
+{
+  "faultName": "specific fault name",
+  "severity": "critical|moderate|minor",
+  "confidence": 85,
+  "description": "2-3 sentence explanation of root cause",
+  "fixes": ["step 1", "step 2", "step 3", "step 4", "step 5"],
+  "safetyWarning": "one critical safety instruction"
+}`;
+
+  let result = null;
+
+  try {
+    const response = await fetch('/functions/claude', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        messages: [{ role: 'user', content: prompt }]
+      })
+    });
+
+    if (response.ok) {
+      const data = await response.json();
+      const text = data.content.map(b => b.text || '').join('').trim();
+      const clean = text.replace(/```json|```/g, '').trim();
+      result = JSON.parse(clean);
+    }
+  } catch (e) {
+    result = null;
+  }
+
+  if (!result && localResult) {
+    result = {
+      faultName: localResult.name,
+      severity: localResult.severity,
+      confidence: localResult.confidence,
+      description: localResult.description,
+      fixes: localResult.fixes,
+      safetyWarning: localResult.safety || '⚠ Always isolate equipment from the power supply before performing any maintenance.'
+    };
+  }
+
+  document.getElementById('loadingState').style.display = 'none';
+  btn.disabled = false;
+  btn.textContent = '⚡ Analyze & Diagnose';
+
+  if (!result) {
+    document.getElementById('resultPlaceholder').style.display = 'block';
+    document.getElementById('resultPlaceholder').innerHTML = '<div class="icon">⚠</div><p style="color:var(--warn)">Could not generate diagnosis. Please check your API key in chat settings or ensure you have selected symptoms.</p>';
+    return;
+  }
+
+  const severityLabel = { critical: '🔴 Critical', moderate: '🟡 Moderate', minor: '🟢 Minor' };
+  const content = document.getElementById('resultContent');
+  content.style.display = 'block';
+  content.innerHTML = `
+    <div class="fault-badge ${result.severity}">${severityLabel[result.severity] || result.severity}</div>
+    <div class="fault-title">${result.faultName}</div>
+    <div class="fault-desc">${result.description}</div>
+    <div class="confidence-label">Confidence: ${result.confidence}%</div>
+    <div class="confidence-bar"><div class="confidence-fill" style="width:0%" id="confFill"></div></div>
+    <div class="section-sep" style="margin-top:0">// Recommended Fix Steps</div>
+    <ul class="fix-steps">
+      ${result.fixes.map((f, i) => `<li><span class="step-dot">${i + 1}</span><span>${f}</span></li>`).join('')}
+    </ul>
+    ${result.safetyWarning ? `<div class="safety-box">${result.safetyWarning}</div>` : ''}
+    <button class="btn btn-outline" style="width:100%;margin-top:1rem;font-size:0.85rem;" onclick="window.location.href='chat.html'">💬 Discuss with AI</button>
+  `;
+
+  setTimeout(() => {
+    document.getElementById('confFill').style.width = result.confidence + '%';
+  }, 100);
+
+  saveToHistory({
+    device: category,
+    fault: result.faultName,
+    severity: result.severity,
+    confidence: result.confidence,
+    symptoms: symptoms,
+    measurements: measurements,
+    description: desc,
+    result: result
+  });
+}
+
+</script>
+</body>
+</html>
